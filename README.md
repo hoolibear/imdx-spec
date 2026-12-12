@@ -1,6 +1,6 @@
 # IMDX design spec
 
-IMDX is a design for letting IMD holders run the official IMD X account: a weekly vote for a community post (weighted by locked IMD) and a weekly auction, paid in IMD, for a promoted post. A panel of IMD seat holders judges whether each text is on-topic and within X's rules. There is no separate token: everything runs on IMD, and use burns IMD.
+IMDX is a design for letting IMD holders run a community X account about IMD (not an official IMD account; the aim is to earn that standing): a weekly vote for a community post (weighted by locked IMD) and a weekly auction, paid in IMD, for a promoted post. A panel of IMD seat holders judges whether each text is on-topic and within X's rules. There is no separate token: everything runs on IMD, and use burns IMD.
 
 This repository holds the design only: [`SPEC.md`](SPEC.md). No code exists yet. It is published so the design can be reviewed before anything is built. (v1 proposed a second token; community feedback removed it. See the history.)
 

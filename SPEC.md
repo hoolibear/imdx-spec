@@ -4,11 +4,11 @@ Status: **design spec, published for review. Nothing is built or deployed.** v2 
 
 Marks: **[D]** decided by the owner. **[REC]** my recommendation, not yet confirmed. **[OPEN]** needs an answer.
 
-Why v2: community feedback on v1 (two people, 2026-12-11). An account that calls itself official should not have its own tradable token, because a token gives everyone involved a reason to post for its price; voting power should be tied to IMD itself; the swarm can judge whether a post is on-topic; a rejected bid should cost something. v1 is in this repository's history.
+Why v2: community feedback on v1 (two people, 2026-12-11). An account that speaks for IMD should not have its own tradable token, because a token gives everyone involved a reason to post for its price; voting power should be tied to IMD itself; the swarm can judge whether a post is on-topic; a rejected bid should cost something. v1 is in this repository's history.
 
 ## 1. Product
 
-Holders of IMD run the official IMD X account. Each weekly round can produce two posts, both published by a human operator:
+Holders of IMD run a community X account about IMD. **The account is not an official IMD account.** It is run by a holder, and the hope is that it earns official standing over time; nothing on the site, in the contracts or in a post may call it official until IMD says so. Each weekly round can produce two posts, both published by a human operator:
 
 1. **Community post**: anyone proposes a post; people who lock IMD vote.
 2. **Promoted post**: a weekly auction, paid in IMD, for one post slot.
@@ -30,7 +30,7 @@ IMD only: `0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7` on **Ethereum mainnet [D]
 | Flow | Split |
 |---|---|
 | Proposal fee | Burned **[REC]** (see operator pay below) |
-| Delivered or forfeited auction bid | 15% to lockers **[D]**; operator share (tunable); the rest burned |
+| Delivered or forfeited auction bid | 15% to lockers **[D]**; operator share (tunable) to the payee address (§5.1); the rest burned |
 | Rejected bid, after one failed resubmission | 10% burned, 90% refunded **[D]** |
 | Relevance question (§5.8) | 0.5 IMD paid by the submitter to IMD's swarm, not to this system |
 
@@ -62,6 +62,7 @@ Deploy order: `IMDXRegistry` → `IMDLock` → `PostVoting` → `PostAuction`. N
 ### 5.1 `IMDXRegistry` (operator and clock, one copy)
 - `constructor(address operator, uint256 start, uint256 roundLength)`; `currentRound()`, `roundStart(n)`.
 - Operator rotation, two-step: `transferOperator(new)`, `acceptOperator()`, `cancelOperatorTransfer()`. The other contracts read `operator()` from here.
+- **Operator-share payee [D]:** `payee()`, a separate address that receives the operator's share of auctions. `setPayee(new)` by the operator, effective from the next round; it starts as the operator. It can later be a contract (for example one that splits or redirects the share) without touching the other contracts.
 
 ### 5.2 `IMDLock` (lock box and reward ledger)
 - `lock(amount, lockWeeks)` with `lockWeeks` in {4, 13, 26, 52}; multipliers 1x, 2x, 3x, 4x **[D]**. `addToLock`, `extendLock` (never shorten), `withdraw()` after the lock ends.
@@ -103,9 +104,13 @@ Not tunable: the lockers' 15%, the 10% reject penalty, every deadline, lock mult
 Interface on `PostVoting` and `PostAuction`: `setParams(effectiveRound, …flat values…)`, `cancelParams(effectiveRound)`, `paramsForRound(round)`, `pendingParams(effectiveRound)`, events `ParamsScheduled`, `ParamsCancelled`, errors `OutOfBounds`, `TooSoon`, `NothingScheduled`.
 
 ### 5.6 Operator [D]
-A Vultisig 2-of-2 vault: an ordinary Ethereum address, both devices sign, through its browser extension. Not a Safe (Vultisig cannot sign in safe.global or be a Safe signer), so nothing may depend on one. Powers, and nothing else: attest a publication, reject a text, veto one vote winner per round, schedule bounded parameter changes, hand the role to another address. It never holds or moves escrow or locked IMD.
+A Vultisig 2-of-2 vault: an ordinary Ethereum address, both devices sign, through its browser extension. Not a Safe (Vultisig cannot sign in safe.global or be a Safe signer), so nothing may depend on one. Powers, and nothing else: attest a publication, reject a text, veto one vote winner per round, schedule bounded parameter changes, set the address that receives the operator's share, hand the role to another address. It never holds or moves escrow or locked IMD.
 
 If the operator's keys are lost: bids are reclaimable, locks still end and withdraw, votes still finalize; but nothing more is published or burned and the role cannot be recovered. Keep both vault backups; rehearse a rotation on testnet.
+
+### 5.6b Complete on-chain record [D]
+
+Every lock, lock extension, withdrawal, proposal, vote, bid, text, forfeit, reject, publication and reward claim emits an event with the wallet, the round and the amount or weight involved, indexed by wallet and round. The full history of who took part, when and with how much must be rebuildable from events alone, with no off-chain data. This keeps later additions possible (for example recognising past participants) without changing these contracts.
 
 ### 5.7 Invariants (acceptance gates)
 - IMD in `PostAuction` equals live top bids plus refundable balances plus unsettled winner escrow.
@@ -154,12 +159,13 @@ If the operator's keys are lost: bids are reclaimable, locks still end and withd
 - **Admin is the operator wallet.** The Operator page shows the texts to publish and carries the operator's calls. Posting is done by the operator outside the site; the site never holds X credentials.
 - **Settings page**: everyone sees current values, bounds, scheduled changes and history; the operator gets an edit form with bounds checks, a diff review, a simulation before signing, cancel, and the rotation calls.
 - Pages: Round, Propose (with the relevance question step), Lock and Vote, Bid, Operator, Settings, Burn ledger, History, FAQ.
-- Wording: no returns, yield or profit claims; lockers receive a "share of auction proceeds"; state the operator's share and powers plainly.
+- Wording: never call the account official; no returns, yield or profit claims; lockers receive a "share of auction proceeds"; state the operator's share and powers plainly.
 - Build: the front end is built by the operator; the swarm publishes it. With no token there is no token listing to attach the site to. Detailed UI design waits until the contract interface is settled.
 - **[OPEN]** Wallet transactions on a swarm-published site are untested; IMD's content check runs only after payment.
 
 ## 7. Trust model (say this on the site)
 
+- The account is not an official IMD account.
 - There is no IMDX token. Nobody involved holds an asset whose price depends on what the account posts, other than IMD itself.
 - The operator is paid a stated share (§3), decides what is actually posted, and its attestation cannot be checked on-chain. The site links every attested post.
 - Whether a post is on-topic and within X's rules is judged by a panel of IMD seat holders, not by the operator. The operator can still refuse a post, publicly.
