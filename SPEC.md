@@ -178,11 +178,11 @@ Two tests, both judged by the swarm panel (§5.8) before a text can be posted: i
 
 ## 9. Open items
 
-2. **The wallet test** (§5.8): unused, an extra requirement for bidders, or an alternative.
-3. **IMD holder concentration** on mainnet, to set `quorumBps` and `quorumFloor`.
-4. **Deploy values**: the operator vault address, `START`.
-5. **Legal read**: a paid post auction and a share of proceeds to lockers.
-6. The technical questions in §5.8 (panel time, binding the text, the signer).
+1. **The wallet test** (§5.8): unused, an extra requirement for bidders, or an alternative.
+2. **IMD holder concentration** on mainnet, to set `quorumBps` and `quorumFloor`.
+3. **Deploy values**: the operator vault address, `START`.
+4. **Legal read**: a paid post auction and a share of proceeds to lockers.
+5. The technical questions in §5.8 (panel time, binding the text, the signer).
 
 ## 10. Build route
 
